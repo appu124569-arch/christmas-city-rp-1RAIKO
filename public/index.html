@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a1030">
+<title>Christmas City RP</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a1030;font-family:system-ui,sans-serif;color:#fff;touch-action:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hidden{display:none!important}
+#menu{touch-action:pan-y;position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,rgba(20,40,110,.55),rgba(5,8,30,.88));overflow:auto;padding:10px}
+.panel{width:min(560px,100%);text-align:center;background:rgba(10,16,50,.72);border:2px solid #ffd24a;border-radius:18px;padding:16px;box-shadow:0 0 40px rgba(255,210,74,.35)}
+h1{margin:0;font-size:clamp(20px,5vw,32px);color:#ffd24a;text-shadow:0 0 14px #ff3b3b}
+h2{margin:4px 0 10px;font-size:15px;letter-spacing:3px;color:#bcd}
+input{width:100%;padding:11px;border-radius:10px;border:2px solid #4a5a9a;background:#10183e;color:#fff;font-size:16px;text-align:center;-webkit-user-select:text;user-select:text}
+#rooms{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.room{background:linear-gradient(160deg,#1c2a66,#2a1740);border:2px solid #4a5a9a;border-radius:12px;padding:8px}
+.room.full{border-color:#ff5555}
+.rc{font-weight:800;font-size:17px}.rn{font-size:22px;color:#7dffb0;margin:2px 0 6px}.room.full .rn{color:#ff7777}
+button{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:10px;padding:9px 16px;color:#fff;background:linear-gradient(#e0343a,#a8161c);box-shadow:0 3px 0 #5a0b0e}
+button:active{transform:translateY(2px)}
+.room button{width:100%}
+.codeRow{display:flex;gap:8px}.codeRow input{flex:1}
+#err{min-height:22px;margin-top:8px;color:#ff6b6b;font-weight:800;letter-spacing:1px}
+.hint{font-size:12px;color:#9ab;margin-top:4px}
+@media (max-height:480px){.panel{padding:8px}h2{margin:2px 0 6px}#rooms{margin:6px 0;gap:5px}.room{padding:5px}.rn{font-size:18px;margin:0 0 3px}input{padding:7px}}
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud>*{pointer-events:none}
+#missions,#pausebtn,#pause,.btn{pointer-events:auto}
+#missions{position:absolute;left:max(8px,env(safe-area-inset-left));top:8px;background:rgba(10,16,50,.65);border:1px solid #ffd24a;border-radius:10px;padding:6px 9px;font-size:12px;max-width:230px;line-height:1.5}
+#missions .d{color:#7dffb0}
+#topright{position:absolute;right:max(8px,env(safe-area-inset-right));top:8px;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+#mini{width:100px;height:100px;border-radius:50%;border:2px solid #ffd24a;background:rgba(10,16,50,.6)}
+#score{background:rgba(10,16,50,.65);border-radius:8px;padding:4px 8px;font-size:11px;min-width:110px}
+#score .me{color:#ffd24a}#score b{float:right;margin-left:10px}#score .cnt{color:#9ab;margin-top:2px}
+#pausebtn{padding:5px 10px;font-size:14px}
+#roomlbl{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:12px;color:#ffd24a;font-weight:800;text-shadow:0 1px 3px #000}
+#race{position:absolute;left:50%;top:26px;transform:translateX(-50%);font-size:18px;font-weight:900;color:#7dffb0;text-shadow:0 2px 4px #000}
+#toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);background:rgba(0,0,0,.7);padding:9px 16px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .3s;text-align:center;max-width:80%}
+#toast.show{opacity:1}
+#joyBase{position:absolute;width:120px;height:120px;border-radius:50%;border:3px solid rgba(255,255,255,.5);background:rgba(255,255,255,.1);opacity:.35;display:none}
+#joyKnob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.6)}
+.touch #joyBase{display:block}
+#btns{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:14px;display:none;align-items:flex-end;gap:12px}
+.touch #btns{display:flex}
+.btn{width:64px;height:64px;border-radius:50%;padding:0;font-size:13px;background:rgba(224,52,58,.8);border:3px solid #fff3}
+.btn.big{width:82px;height:82px;font-size:15px}
+.btn.on{background:rgba(60,190,110,.9)}
+#bAct{display:none;background:rgba(255,190,40,.9);color:#000}#bAct.show{display:block}
+#pause{position:fixed;inset:0;background:rgba(5,8,30,.8);display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center}
+#rotate{position:fixed;inset:0;background:#0a1030;display:none;align-items:center;justify-content:center;flex-direction:column;font-size:20px;z-index:50;text-align:center}
+@media (orientation:portrait) and (pointer:coarse){#rotate{display:flex}}
+
+#loading{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#050a24,#0e1d57 55%,#27306e);overflow:hidden;transition:opacity .7s;touch-action:none}
+#loading.hide{opacity:0;pointer-events:none}
+#lvil{position:absolute;left:0;bottom:0;width:100%;height:62%}
+#lmoon{position:absolute;right:12%;top:8%;width:70px;height:70px;border-radius:50%;background:#f2f6ff;box-shadow:0 0 50px 18px rgba(170,190,255,.55)}
+.fl{position:absolute;top:-10px;color:#fff;opacity:.85;animation:fall linear infinite;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) translateX(30px)}}
+#lcenter{position:relative;z-index:2;text-align:center;text-shadow:0 0 18px #ff3b3b,0 0 40px rgba(255,210,74,.7)}
+#lteam{font-size:clamp(34px,9vw,76px);font-weight:900;letter-spacing:6px;color:#ffd24a;animation:glow 2.2s ease-in-out infinite}
+#lpres{font-size:clamp(14px,3.4vw,26px);letter-spacing:12px;color:#fff;margin-top:4px}
+#lgame{margin-top:14px;font-size:clamp(12px,2.6vw,18px);color:#bcd;letter-spacing:3px}
+@keyframes glow{50%{text-shadow:0 0 30px #ff3b3b,0 0 70px #ffd24a;transform:scale(1.03)}}
+#lbarw{position:relative;z-index:2;width:min(300px,60vw);height:10px;border-radius:6px;background:rgba(255,255,255,.18);margin-top:18px;overflow:hidden}
+#lbar{height:100%;width:0;background:linear-gradient(90deg,#e0343a,#ffd24a,#4dff88);border-radius:6px}
+#ltxt{position:relative;z-index:2;font-size:12px;color:#9ab;margin-top:6px;letter-spacing:2px}
+</style>
+<script>window.SERVER_URL=window.SERVER_URL||'';</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="loading">
+  <div id="lmoon"></div>
+  <svg id="lvil" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice"></svg>
+  <div id="lcenter"><div id="lteam">TEAM RAIKO</div><div id="lpres">PRESENTS</div><div id="lgame">🎄 CHRISTMAS CITY RP 🎄</div></div>
+  <div id="lbarw"><div id="lbar"></div></div><div id="ltxt">LOADING…</div>
+</div>
+<script>
+(function(){
+var L=document.getElementById('loading'),v=document.getElementById('lvil'),h='';
+var cl=['#ff3b3b','#ffd24a','#4aa8ff','#4dff88','#ff7ad9'];
+h+='<path d="M0 230 Q150 170 300 215 T620 200 T800 215 V300 H0Z" fill="#dfe8ff"/><path d="M0 262 Q200 232 400 255 T800 248 V300 H0Z" fill="#fff"/>';
+function pine(x,y,s){var t='<g transform="translate('+x+','+y+') scale('+s+')"><rect x="-4" y="0" width="8" height="14" fill="#5a3a22"/>';
+ [[-30,0,-52],[-24,-28,-76],[-17,-52,-96]].forEach(function(a,i){t+='<polygon points="'+a[0]+','+(a[1])+' 0,'+a[2]+' '+(-a[0])+','+a[1]+'" fill="#1f6b3a"/><polygon points="'+(a[0]*.5)+','+(a[2]*.45)+' 0,'+a[2]+' '+(-a[0]*.5)+','+(a[2]*.45)+'" fill="#fff" opacity=".85"/>';});
+ for(var i=0;i<9;i++){t+='<circle cx="'+((i%3-1)*14*(1-i/14))+'" cy="'+(-8-i*9)+'" r="2.4" fill="'+cl[i%5]+'"/>';}
+ return t+'</g>';}
+function home(x,y,w,hh,c){var t='<g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" fill="'+c+'"/><polygon points="'+(x-6)+','+y+' '+(x+w/2)+','+(y-hh*.6)+' '+(x+w+6)+','+y+'" fill="#fff"/>';
+ t+='<rect x="'+(x+w*.15)+'" y="'+(y+hh*.3)+'" width="'+w*.22+'" height="'+hh*.28+'" fill="#ffd98a"/><rect x="'+(x+w*.62)+'" y="'+(y+hh*.3)+'" width="'+w*.22+'" height="'+hh*.28+'" fill="#ffd98a"/><rect x="'+(x+w*.42)+'" y="'+(y+hh*.55)+'" width="'+w*.16+'" height="'+hh*.45+'" fill="#6b3a1a"/>';
+ for(var i=0;i<=w;i+=9){t+='<circle cx="'+(x+i)+'" cy="'+(y+2+Math.sin(i)*2)+'" r="2" fill="'+cl[(i/9|0)%5]+'"/>';}
+ return t+'<rect x="'+(x+w*.7)+'" y="'+(y-hh*.55)+'" width="8" height="16" fill="#8b1a1a"/></g>';}
+h+=home(60,205,70,50,'#a82a32')+home(160,215,60,42,'#3b6a8a')+home(560,200,80,56,'#6a3b8a')+home(670,214,64,44,'#3b8a7a');
+h+=pine(30,250,.9)+pine(250,255,.8)+pine(520,250,.85)+pine(760,252,.9)+pine(130,262,.6)+pine(610,262,.6);
+h+='<g transform="translate(400,262)"><rect x="-7" y="-10" width="14" height="22" fill="#5a3a22"/>';
+[[70,-10,-70],[56,-60,-120],[40,-100,-165],[24,-135,-200]].forEach(function(a,i){h+='<polygon points="'+(-a[0])+','+a[1]+' 0,'+a[2]+' '+a[0]+','+a[1]+'" fill="'+(i%2?'#1f6b3a':'#2a7a46')+'"/>';});
+for(var i=0;i<46;i++){var t=i/46,a=i*1.7;h+='<circle cx="'+(Math.cos(a)*62*(1-t))+'" cy="'+(-8-t*185)+'" r="2.6" fill="'+cl[i%5]+'"><animate attributeName="opacity" values="1;.2;1" dur="'+(1+i%4*.5)+'s" repeatCount="indefinite"/></circle>';}
+h+='<polygon points="0,-218 5,-206 18,-206 8,-198 12,-186 0,-193 -12,-186 -8,-198 -18,-206 -5,-206" fill="#ffe27a"/></g>';
+v.innerHTML=h;
+for(var i=0;i<45;i++){var f=document.createElement('div');f.className='fl';f.textContent='❄';f.style.left=(Math.random()*100)+'%';f.style.fontSize=(8+Math.random()*14)+'px';f.style.animationDuration=(5+Math.random()*7)+'s';f.style.animationDelay=(-Math.random()*8)+'s';L.insertBefore(f,L.firstChild);}
+var st=document.createElement('div');for(var i=0;i<60;i++){var d=document.createElement('i');d.style.cssText='position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;left:'+Math.random()*100+'%;top:'+Math.random()*45+'%;opacity:'+(.3+Math.random()*.7);L.insertBefore(d,L.firstChild);}
+})();
+</script>
+
+
+<div id="menu">
+  <div class="panel">
+    <h1>🎄 CHRISTMAS CITY RP</h1>
+    <h2>SELECT YOUR ROOM</h2>
+    <input id="name" maxlength="14" placeholder="Your username" autocomplete="off">
+    <div id="rooms"><div class="hint" style="grid-column:1/3">Connecting to server…</div></div>
+    <div class="codeRow"><input id="code" inputmode="numeric" maxlength="4" placeholder="Or type a room code"><button id="codeJoin">JOIN</button></div>
+    <div id="err"></div>
+    <div class="hint">4 permanent rooms · max 10 players each</div>
+  </div>
+</div>
+
+<div id="hud" class="hidden">
+  <div id="missions" class="ui"></div>
+  <div id="roomlbl"></div>
+  <div id="topright"><canvas id="mini" width="100" height="100"></canvas><div id="score"></div><button id="pausebtn" class="ui">⏸</button></div>
+  <div id="race" class="hidden"></div>
+  <div id="toast"></div>
+  <div id="joyBase"><div id="joyKnob"></div></div>
+  <div id="btns"><button class="btn" id="bAct">USE</button><button class="btn" id="bRun">RUN</button><button class="btn big" id="bJump">JUMP</button></div>
+</div>
+
+<div id="pause" class="hidden ui">
+  <h1>⏸ PAUSED</h1>
+  <button id="pResume">RESUME</button>
+  <button id="pQual">QUALITY</button>
+  <button id="pLeave">LEAVE ROOM</button>
+  <div class="hint">Desktop: WASD move · Shift run · Space jump · E use · drag mouse to look</div>
+</div>
+<div id="rotate"><div style="font-size:60px">📱↻</div>Rotate your phone to landscape</div>
+
+
+<script>
+(function(){
+var t=document.getElementById('ltxt'),failed=false;
+function fail(m){failed=true;t.style.color='#ff8080';t.style.letterSpacing='0';t.style.maxWidth='90vw';t.style.fontSize='13px';t.textContent='⚠ '+m;document.getElementById('lbar').style.background='#e0343a';document.getElementById('lbar').style.width='100%';}
+window.addEventListener('error',function(e){if(e.message)fail('Game error: '+e.message+' (line '+e.lineno+')');});
+window.addEventListener('load',function(){
+  if(typeof THREE==='undefined')return fail('Could not load 3D engine (Three.js). Check your internet and reload.');
+  if(typeof io==='undefined')return fail('Server script missing. Open the game from your server link, not as a file.');
+  setTimeout(function(){if(!window.__ccStarted&&!failed)fail('Game did not start. Reload the page.');},3000);
+});
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>document.write('<script src="'+window.SERVER_URL+'/socket.io/socket.io.js"><\/script>');</script>
+<script src="game.js"></script>
+</body>
+</html>
